@@ -44,6 +44,7 @@ subprojects/*
 !subprojects/rapidyaml.wrap
 !subprojects/robin-map.wrap
 !subprojects/soapyairspy.wrap
+!subprojects/soapybladerf.wrap
 !subprojects/soapyremote.wrap
 !subprojects/soapyrtlsdr.wrap
 !subprojects/soapysdr.wrap

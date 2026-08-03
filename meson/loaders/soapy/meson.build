@@ -44,6 +44,11 @@ if jst_is_macos or jst_is_linux
             required: true,
             default_options: soapy_static_options,
         ).get_variable('soapyrtlsdr_dep').as_link_whole(),
+        subproject(
+            'soapybladerf',
+            required: true,
+            default_options: soapy_static_options,
+        ).get_variable('soapybladerf_dep').as_link_whole(),
     ]
 endif
 
