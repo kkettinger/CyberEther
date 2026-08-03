@@ -1,0 +1,37 @@
+diff --git a/bladeRF_Settings.cpp b/bladeRF_Settings.cpp
+index 3ccd2118..a44a5c1e 100644
+--- a/bladeRF_Settings.cpp
++++ b/bladeRF_Settings.cpp
+@@ -654,21 +654,22 @@ SoapySDR::RangeList bladeRF_SoapySDR::getSampleRateRange(const int direction, co
+         throw std::runtime_error("getSampleRateRange() " + _err2str(ret));
+     }
+ 
+-    //create useful ranges based on the overall range
+-    //these values were suggested by the authors in the gr-osmosdr plugin for bladerf
+-    const auto overallRange = toRange(range);
+-    SoapySDR::RangeList ranges;
+-    ranges.emplace_back(overallRange.minimum()/1.0, overallRange.maximum()/4.0, overallRange.maximum()/16.0);
+-    ranges.emplace_back(overallRange.maximum()/4.0, overallRange.maximum()/2.0, overallRange.maximum()/8.0);
+-    ranges.emplace_back(overallRange.maximum()/2.0, overallRange.maximum()/1.0, overallRange.maximum()/4.0);
+-    return ranges;
++    //the hardware accepts any rate within the overall range
++    return SoapySDR::RangeList{toRange(range)};
+ }
+ 
+ std::vector<double> bladeRF_SoapySDR::listSampleRates(const int direction, const size_t channel) const
+ {
+-    //deprecated list of sample rates, just iterate though the ranges and build a list
++    //deprecated list of sample rates, build a list of suggested rates
++    //these values were suggested by the authors in the gr-osmosdr plugin for bladerf
++    const auto overallRange = this->getSampleRateRange(direction, channel).front();
++    SoapySDR::RangeList suggested;
++    suggested.emplace_back(overallRange.minimum()/1.0, overallRange.maximum()/4.0, overallRange.maximum()/16.0);
++    suggested.emplace_back(overallRange.maximum()/4.0, overallRange.maximum()/2.0, overallRange.maximum()/8.0);
++    suggested.emplace_back(overallRange.maximum()/2.0, overallRange.maximum()/1.0, overallRange.maximum()/4.0);
++
+     std::vector<double> rates;
+-    for (const auto &range : this->getSampleRateRange(direction, channel))
++    for (const auto &range : suggested)
+     {
+         for (double rate = range.minimum(); rate <= range.maximum(); rate += range.step())
+         {
